@@ -348,7 +348,7 @@ a{color:inherit;text-decoration:none}
         list.map(i => { const p = places[i]; return `<button class="res" type="button" data-go="${i}">${p.sticker ? `<img src="${esc(p.sticker)}" alt="">` : ""}<div><b>${hl(p.name, q)}</b><span>${esc(p.category)} · ${hl(hit(p, q), q)}</span></div></button>`; }).join("")
       : `<p>'${esc(q.trim())}' 관련 가게가 아직 없어요</p>`;
     applyFilter(list.length ? list : []);
-    if (list.length) map.fitBounds(L.latLngBounds(list.map(i => [places[i].lat, places[i].lng])), { paddingTopLeft: [40, topH() + 30], paddingBottomRight: [70, 50], maxZoom: 16 });
+    if (list.length) map.fitBounds(L.latLngBounds(list.map(i => [places[i].lat, places[i].lng])), { paddingTopLeft: [40, topH() + 30], paddingBottomRight: [70, 100], maxZoom: 16 });
   }
   qEl.addEventListener("input", runSearch);
   qEl.addEventListener("keydown", e => { if (e.key === "Enter") { const f = resEl.querySelector("[data-go]"); if (f) f.click(); } });
@@ -420,7 +420,7 @@ a{color:inherit;text-decoration:none}
   function fit() {
     const list = shown.length ? shown : places.map((_, i) => i);
     if (!list.length) return map.setView([36.787, 127.01], 14);
-    map.fitBounds(L.latLngBounds(list.map(i => [places[i].lat, places[i].lng])), { paddingTopLeft: [40, topH() + 30], paddingBottomRight: [70, 50], maxZoom: 16 });
+    map.fitBounds(L.latLngBounds(list.map(i => [places[i].lat, places[i].lng])), { paddingTopLeft: [40, topH() + 30], paddingBottomRight: [70, 100], maxZoom: 16 });
   }
   $("bFit").onclick = () => { map.closePopup(); fit(); };
   let me;
