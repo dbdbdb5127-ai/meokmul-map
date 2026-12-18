@@ -44,8 +44,12 @@ a{color:inherit;text-decoration:none}
 .bar{height:50px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;padding:0 6px 0 14px;gap:10px}
 .bar b{flex:none;font-size:15.5px;font-weight:800;letter-spacing:-.03em}
 .bar .div{width:1px;height:18px;background:var(--line);flex:none}
-.bar svg{width:17px;height:17px;color:var(--sub);flex:none}
-.bar input{flex:1;height:100%;font-size:15px;outline:none}
+.sbtn{margin-left:auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);flex:none}
+.sbtn svg{width:20px;height:20px}
+.bar input{flex:1;height:100%;font-size:15px;outline:none;display:none}
+.bar.open b,.bar.open .div{display:none}
+.bar.open input{display:block}
+.bar.open .sbtn{margin-left:0;order:-1;width:30px;color:var(--sub)}
 .bar input::placeholder{color:var(--sub)}
 .bar input::-webkit-search-cancel-button{display:none}
 .clr{width:34px;height:34px;border-radius:50%;display:none;place-items:center;color:var(--sub);flex:none}
@@ -74,9 +78,9 @@ a{color:inherit;text-decoration:none}
 </style>
 <header class="top" id="top">
   <div class="bar">
-    <b>먹물이 지도</b><i class="div"></i>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-    <input id="q" type="search" placeholder="라멘, 뇨끼, 고기…" autocomplete="off" enterkeyhint="search" aria-label="먹물이가 간 곳 검색">
+    <b>먹물이 맛집 지도</b>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="먹물이가 간 곳 검색">
+    <button class="sbtn" id="sbtn" type="button" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
     <button class="clr" id="clr" type="button" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="results" id="results" role="listbox" aria-label="검색 결과"></div>
@@ -297,7 +301,7 @@ a{color:inherit;text-decoration:none}
     markers.forEach((m, i) => { const on = list.includes(i); if (on && !map.hasLayer(m)) m.addTo(map); if (!on && map.hasLayer(m)) m.remove(); });
   }
   function runSearch() {
-    const q = qEl.value; $("clr").classList.toggle("on", !!q);
+    const q = qEl.value;
     if (!q.trim()) { const was = shown.length !== places.length; resEl.classList.remove("on"); top.classList.remove("searching"); applyFilter(places.map((_, i) => i)); if (was) { map.closePopup(); fit(); } return; }
     const { list, fuzzy } = search(q);
     top.classList.add("searching"); resEl.classList.add("on");
@@ -310,7 +314,13 @@ a{color:inherit;text-decoration:none}
   }
   qEl.addEventListener("input", runSearch);
   qEl.addEventListener("keydown", e => { if (e.key === "Enter") { const f = resEl.querySelector("[data-go]"); if (f) f.click(); } });
-  $("clr").onclick = () => { qEl.value = ""; runSearch(); qEl.focus(); };
+  const bar = document.querySelector(".bar");
+  function closeSearch() { qEl.value = ""; runSearch(); bar.classList.remove("open"); $("clr").classList.remove("on"); qEl.blur(); }
+  $("sbtn").onclick = () => {
+    if (!bar.classList.contains("open")) { bar.classList.add("open"); $("clr").classList.add("on"); qEl.focus(); return; }
+    if (qEl.value.trim()) { runSearch(); const f = resEl.querySelector("[data-go]"); if (f) f.click(); } else qEl.focus();
+  };
+  $("clr").onclick = () => { if (qEl.value) { qEl.value = ""; runSearch(); qEl.focus(); } else closeSearch(); };
   resEl.addEventListener("click", e => {
     const b = e.target.closest("[data-go]"); if (!b) return;
     const i = +b.dataset.go; resEl.classList.remove("on"); top.classList.remove("searching"); qEl.blur();
