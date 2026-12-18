@@ -131,6 +131,29 @@ a{color:inherit;text-decoration:none}
 .ab.reel{grid-column:1/-1;border:0;color:#fff;background:linear-gradient(90deg,#7b3fe4,#e1306c 55%,#f77737)}
 .ab.off{grid-column:1/-1;border:0;background:var(--soft);color:var(--sub);cursor:default}
 .ab svg{width:16px;height:16px}
+.shr{position:absolute;top:8px;right:40px;width:28px;height:28px;display:grid;place-items:center;color:var(--sub)}
+.shr svg{width:18px;height:18px}
+.iw .hd{padding-right:52px}
+.rec{position:fixed;z-index:500;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));height:44px;padding:0 18px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;white-space:nowrap}
+.rec svg{width:17px;height:17px}
+.rf{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.rf.open{display:flex}
+.rbox{width:min(100%,480px);background:var(--card);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.rbox .h{display:flex;align-items:center;margin-bottom:4px}
+.rbox h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.03em}
+.rbox .h button{margin-left:auto;width:32px;height:32px;font-size:22px;color:var(--sub)}
+.rbox p{margin:0 0 14px;font-size:13px;color:var(--sub)}
+.rbox label{display:block;margin-bottom:10px}
+.rbox label span{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.rbox input,.rbox textarea{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;background:var(--soft);outline:none;border:1px solid transparent}
+.rbox input:focus,.rbox textarea:focus{border-color:var(--blue)}
+.rbox textarea{height:76px;resize:none}
+.rbox .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.send{width:100%;height:50px;margin-top:6px;border-radius:12px;background:var(--ink);color:var(--card);font-size:15.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.send svg{width:18px;height:18px}
+.send:disabled{opacity:.5}
+.hp{position:absolute;left:-9999px}
 .modal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
 .mbox{width:min(100%,400px);max-height:100%;background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -153,6 +176,19 @@ a{color:inherit;text-decoration:none}
   <button class="rb" id="bFit" type="button" aria-label="전체 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </nav>
 <nav class="social" id="social" aria-label="김먹물씨 채널"></nav>
+<button class="rec" id="recBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>먹물이한테 맛집 추천하기</button>
+<div class="rf" id="rf" role="dialog" aria-modal="true" aria-label="맛집 추천하기">
+  <form class="rbox" id="rform">
+    <div class="h"><h3>먹물이한테 맛집 추천하기</h3><button type="button" id="rfClose" aria-label="닫기">×</button></div>
+    <p>여기 꼭 가보라는 곳 알려주세요. 먹물이가 직접 가볼게요.</p>
+    <label><span>가게 이름 *</span><input name="store" required maxlength="60"></label>
+    <div class="row2"><label><span>위치</span><input name="where" maxlength="60" placeholder="동네나 주소"></label><label><span>추천 메뉴</span><input name="menu" maxlength="60"></label></div>
+    <label><span>한마디</span><textarea name="msg" maxlength="500" placeholder="여기 왜 맛있어요?"></textarea></label>
+    <label><span>닉네임 (선택)</span><input name="nick" maxlength="30"></label>
+    <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off">
+    <button class="send" type="submit" id="sendBtn">먹물이한테 보내기<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11.5 21 3l-8.5 18-2-7.5z"/></svg></button>
+  </form>
+</div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="영상">
   <div class="mbox"><div class="mhd"><b id="mTitle"></b><button type="button" id="mClose" aria-label="닫기">×</button></div>
   <div class="mbody" id="mBody"></div><div class="mft"><a id="mLink" target="_blank" rel="noopener">인스타그램에서 보기</a></div></div>
@@ -243,6 +279,7 @@ a{color:inherit;text-decoration:none}
     map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>'
   };
   const html = (p, i) => `<div class="iw">
+      <button class="shr" type="button" data-share="${i}" aria-label="공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
       <div class="hd">${p.sticker ? `<img src="${esc(p.sticker)}" alt="">` : ""}
         <div><h2>${esc(p.name)}</h2><span class="ct">${esc(p.category)} · ${esc(p.area)}</span>${p.tag ? `<span class="tg">${esc(p.tag)}</span>` : ""}</div></div>
       <div class="ad"><span>${esc(p.address)}</span><button type="button" data-copy="${i}">복사</button></div>
@@ -265,6 +302,7 @@ a{color:inherit;text-decoration:none}
     const c = e.target.closest("[data-copy]");
     if (c) { const p = places[+c.dataset.copy]; try { await navigator.clipboard.writeText(p.address); toast("주소를 복사했어요"); } catch { toast(p.address); } }
     const r = e.target.closest("[data-reel]"); if (r) openReel(places[+r.dataset.reel]);
+    const sh = e.target.closest("[data-share]"); if (sh) sharePlace(places[+sh.dataset.share]);
     const rt = e.target.closest("[data-route]"); if (rt) openNaver("route", places[+rt.dataset.route]);
     const nm = e.target.closest("[data-nmap]"); if (nm) openNaver("place", places[+nm.dataset.nmap]);
   });
@@ -342,6 +380,43 @@ a{color:inherit;text-decoration:none}
   modal.addEventListener("click", e => { if (e.target === modal) closeReel(); });
   addEventListener("keydown", e => { if (e.key === "Escape") closeReel(); });
 
+  /* 가게별 공유 링크: 주소#가게id 로 열면 그 가게로 바로 이동 */
+  const linkOf = p => location.origin + location.pathname + "#" + (p.id || encodeURIComponent(p.name));
+  async function sharePlace(p) {
+    const url = linkOf(p), text = p.name + " · 먹물이 맛집 지도";
+    if (navigator.share) { try { await navigator.share({ title: text, text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); toast("링크를 복사했어요"); } catch { toast(url); }
+  }
+  function openFromHash() {
+    const h = decodeURIComponent(location.hash.slice(1)); if (!h) return false;
+    const i = places.findIndex(p => p.id === h || p.name === h); if (i < 0) return false;
+    map.setView([places[i].lat, places[i].lng], 16); setTimeout(() => markers[i].openPopup(), 300); return true;
+  }
+  addEventListener("hashchange", openFromHash);
+
+  /* 맛집 추천받기 (Web3Forms → 메일) */
+  const rf = $("rf"), rform = $("rform");
+  $("recBtn").onclick = () => { rf.classList.add("open"); setTimeout(() => rform.store.focus(), 250); };
+  $("rfClose").onclick = () => rf.classList.remove("open");
+  rf.addEventListener("click", e => { if (e.target === rf) rf.classList.remove("open"); });
+  rform.addEventListener("submit", async e => {
+    e.preventDefault();
+    const key = site.web3formsKey;
+    if (!key) return toast("추천받기는 곧 열려요");
+    if (rform.botcheck.checked) return;
+    const btn = $("sendBtn"); btn.disabled = true;
+    const f = Object.fromEntries(new FormData(rform));
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ access_key: key, subject: "먹물이 맛집 제보: " + f.store, from_name: "먹물이 맛집 지도",
+          "가게 이름": f.store, "위치": f.where || "-", "추천 메뉴": f.menu || "-", "한마디": f.msg || "-", "닉네임": f.nick || "익명", botcheck: "" }) });
+      const j = await r.json();
+      if (!j.success) throw 0;
+      rform.reset(); rf.classList.remove("open"); toast("먹물이한테 전달했어요!");
+    } catch { toast("전송이 안 됐어요. 잠시 뒤 다시 해주세요"); }
+    btn.disabled = false;
+  });
+
   function fit() {
     const list = shown.length ? shown : places.map((_, i) => i);
     if (!list.length) return map.setView([36.787, 127.01], 14);
@@ -361,7 +436,7 @@ a{color:inherit;text-decoration:none}
   };
   let tt;
   function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1500); }
-  fit();
+  if (!openFromHash()) fit();
 }
 </script>
 </body>

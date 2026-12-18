@@ -1,9 +1,10 @@
 // 먹물이 맛집 목록 — 가게를 추가할 때는 { ... }, 한 덩어리를 복사해서 아래에 붙이고 내용만 바꾸면 돼.
 // lat(위도)·lng(경도): 네이버/구글 지도에서 가게를 길게 누르면 나오는 숫자 두 개
-// tag: 협찬 등 표시 (없으면 빼기) / sticker: 정보창 먹물이 스티커 그림 / keywords: 검색어 (비슷한 말·오타도 넣어두면 잘 찾아짐)
+// id: 공유 링크 주소 끝에 붙는 영어 이름 (예: #ramen) / tag: 협찬 등 표시 (없으면 빼기) / sticker: 정보창 먹물이 스티커 그림 / keywords: 검색어 (비슷한 말·오타도 넣어두면 잘 찾아짐)
 // menu: ["메뉴 가격", ...] 한 줄씩 / reel: 인스타 릴스 링크 / youtube: 유튜브 링크 (없으면 "" 로 비워두기)
 const PLACES = [
   {
+    id: "ramen",
     name: "라멘포차",
     sticker: "st-ramen.png",
     keywords: ["라멘","라면","면","일식","탄탄멘","돈코츠","매운","국물","차슈","터미널","혼밥","출장"],
@@ -18,6 +19,7 @@ const PLACES = [
     youtube: ""
   },
   {
+    id: "miyu",
     name: "미유 파스타",
     sticker: "st-miyu.png",
     keywords: ["파스타","뇨끼","요끼","스테이크","양식","이탈리안","크림파스타","데이트","당근","혼밥","미유","miyu"],
@@ -32,6 +34,7 @@ const PLACES = [
     youtube: ""
   },
   {
+    id: "pine",
     name: "피네 (P ne)",
     sticker: "st-pine.png",
     keywords: ["카페","디저트","딸기","케이크","푸딩","크럼블","요거트","커피","피네","pne"],
@@ -46,6 +49,7 @@ const PLACES = [
     youtube: ""
   },
   {
+    id: "88naengsam",
     name: "88냉삼 아산모종점",
     sticker: "st-88.png",
     keywords: ["고기","냉삼","삼겹살","구이","고깃집","소주","술집","회식","88","팔팔","8803"],
@@ -61,6 +65,7 @@ const PLACES = [
     youtube: ""
   },
   {
+    id: "jeongjegwa",
     name: "정제과",
     sticker: "st-jjg.png",
     keywords: ["베이커리","빵","빵집","케이크","카페","디저트","소금빵","딸기","머랭","포장"],
@@ -80,6 +85,8 @@ const PLACES = [
 // links: 링크를 넣으면 화면 왼쪽 아래에 버튼이 자동으로 생겨 (비워두면 숨김)
 // banners: 위에 돌아가는 '먹물이 일상' 배너. img = 그림 파일, text = 배너 문구, link = 누르면 갈 주소(없으면 "")
 const SITE = {
+  // 맛집 제보가 메일로 오게 하는 Web3Forms 키 (web3forms.com에서 받은 키를 따옴표 안에)
+  web3formsKey: "",
   links: {
     instagram: "",
     youtube: "",
