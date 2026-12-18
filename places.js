@@ -48,7 +48,7 @@ const PLACES = [
     lng: 127.0233343,
     menu: ["88스페셜세트 (690g) 64,800원", "88모둠세트 (570g) 49,800원", "[2인] 호돌이세트 29,800원"],
     note: "후식 아이스크림은 무료 서비스",
-    tag: "김먹물씨가 일하는 가게예요",
+    tag: "협찬",
     reel: "https://www.instagram.com/reel/DgzzxzkSyNy/",
     youtube: ""
   },

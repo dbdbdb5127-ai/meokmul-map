@@ -15,12 +15,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="먹물이 지도">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
 <style>
 :root{--ink:#17171c;--sub:#7d7d86;--line:#e8e8ec;--hot:#ff5b3a;--blue:#2f7bf6;--shadow:0 2px 10px rgba(0,0,0,.12)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{font:15px/1.45 "Pretendard Variable",Pretendard,system-ui,-apple-system,sans-serif;color:var(--ink);background:#f2f1ee;overflow:hidden;letter-spacing:-.01em}
+body{font:15px/1.45 "SUIT Variable",SUIT,system-ui,-apple-system,sans-serif;color:var(--ink);background:#f2f1ee;overflow:hidden;letter-spacing:-.005em}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -169,8 +169,26 @@ a{color:inherit;text-decoration:none}
     html: `<div class="mk${on ? " on" : ""}">${pinSvg}<span>${esc(p.name)}</span></div>` });
 
   const reelId = u => (String(u).match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/) || [])[1];
-  const kakao = p => `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.lat},${p.lng}`;
-  const naver = p => "https://map.naver.com/p/search/" + encodeURIComponent(p.name + " " + p.address.replace(/\(.*?\)/g, "").trim());
+  /* 네이버 지도 연동: 폰에 앱이 있으면 앱으로, 없으면 네이버 지도 웹으로 */
+  const APP = encodeURIComponent(location.origin + location.pathname);
+  const q = p => p.name.replace(/\s*\(.*?\)/g, "") + " " + (p.address.match(/\S+시/) || [""])[0];
+  const naverWeb = p => "https://map.naver.com/p/search/" + encodeURIComponent(q(p));
+  function openNaver(kind, p) {
+    const web = naverWeb(p);
+    const path = kind === "route"
+      ? `route/public?dlat=${p.lat}&dlng=${p.lng}&dname=${encodeURIComponent(p.name)}&appname=${APP}`
+      : `search?query=${encodeURIComponent(q(p))}&appname=${APP}`;
+    const ua = navigator.userAgent;
+    if (/Android/i.test(ua)) {
+      location.href = `intent://${path}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=${encodeURIComponent(web)};end`;
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      const t = Date.now();
+      location.href = "nmap://" + path;
+      setTimeout(() => { if (!document.hidden && Date.now() - t < 2500) location.href = web; }, 1500);
+    } else {
+      window.open(web, "_blank", "noopener");
+    }
+  }
   const ico = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
     route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.5 20 21l-8-4-8 4z"/></svg>',
@@ -183,8 +201,8 @@ a{color:inherit;text-decoration:none}
       <div class="mn"><small>먹물이가 먹은 메뉴</small><p>${Array.isArray(p.menu) ? p.menu.map(esc).join("<br>") : esc(p.menu)}</p>${p.note ? `<div class="nt">${esc(p.note)}</div>` : ""}</div>
       <div class="acts">
         ${p.reel ? `<button class="ab reel" type="button" data-reel="${i}">${ico.play}릴스 영상 보기</button>` : `<span class="ab off">영상 준비 중</span>`}
-        <a class="ab" href="${kakao(p)}" target="_blank" rel="noopener">${ico.route}길찾기</a>
-        <a class="ab" href="${naver(p)}" target="_blank" rel="noopener">${ico.map}네이버 지도</a>
+        <button class="ab" type="button" data-route="${i}">${ico.route}길찾기</button>
+        <button class="ab" type="button" data-nmap="${i}">${ico.map}네이버 지도</button>
       </div></div>`;
 
   places.forEach((p, i) => {
@@ -199,6 +217,8 @@ a{color:inherit;text-decoration:none}
     if (c) { const p = places[+c.dataset.copy]; try { await navigator.clipboard.writeText(p.address); toast("주소를 복사했어요"); } catch { toast(p.address); } }
     const r = e.target.closest("[data-reel]");
     if (r) openReel(places[+r.dataset.reel]);
+    const rt = e.target.closest("[data-route]"); if (rt) openNaver("route", places[+rt.dataset.route]);
+    const nm = e.target.closest("[data-nmap]"); if (nm) openNaver("place", places[+nm.dataset.nmap]);
   });
 
   const modal = $("modal");
