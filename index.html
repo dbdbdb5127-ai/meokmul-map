@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>먹물이 맛집 지도 · 김먹물씨</title>
+<meta name="description" content="김먹물씨가 직접 가서 먹은 가게를 지도에서 한눈에. 먹물이 핀을 누르면 가게 이름, 주소, 먹은 메뉴, 영상 링크가 나와요.">
+<meta property="og:title" content="먹물이 맛집 지도">
+<meta property="og:description" content="김먹물씨가 직접 먹어본 곳, 지도에서 한 번에 보기">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+:root{--ink:#0b0b10;--paper:#fffdf7;--accent:#ffd400;--berry:#ff4d6d;--muted:#6b6b78}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;flex:none}
+header svg{width:40px;height:44px;flex:none}
+header h1{font:400 26px/1.05 Jua,"Noto Sans KR",sans-serif;margin:0}
+header p{margin:2px 0 0;font-size:13px;color:#c9c9d4}
+header .count{margin-left:auto;background:var(--accent);color:var(--ink);font-weight:900;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+
+#map{flex:1;background:#e8e4da}
+.leaflet-container{font:inherit}
+.pin{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pin svg{width:44px;height:48px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35));transition:transform .15s}
+.pin:hover svg,.pin.on svg{transform:translateY(-4px) scale(1.12)}
+.pin span{margin-top:2px;background:var(--ink);color:#fff;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;border:2px solid #fff}
+.pin.on span{background:var(--accent);color:var(--ink)}
+.leaflet-popup-content-wrapper{border-radius:16px;padding:0;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.leaflet-popup-content{margin:0;width:260px!important}
+.pop{padding:14px 16px 16px}
+.pop small{color:var(--berry);font-weight:700;font-size:13px}
+.pop h2{font:400 24px/1.1 Jua,"Noto Sans KR",sans-serif;margin:2px 0 6px}
+.pop p{margin:0 0 4px;font-size:14px;color:#33333d}
+.pop .menu{background:#fff4c2;border-radius:10px;padding:6px 10px;margin:8px 0 10px;font-size:14px}
+.pop .tag{display:inline-block;background:#ffe3e8;color:#b0173a;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px}
+.btns{display:grid;gap:6px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--ink);color:#fff!important}
+.btn.sub{background:#fff;color:var(--ink)!important}
+.btn.off{background:#f1f1f4;color:var(--muted)!important;border-color:#dcdce3}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 60 64" aria-hidden="true"><use href="#meok"/></svg>
+  <div>
+    <h1>먹물이 맛집 지도</h1>
+    <p>김먹물씨가 직접 가서 먹어본 곳</p>
+  </div>
+  <span class="count" id="count"></span>
+</header>
+
+<div id="map" role="application" aria-label="먹물이 맛집 지도"></div>
+
+<style>
+#list{flex:none;background:var(--paper);border-top:3px solid var(--ink);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+#list .row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px;scrollbar-width:none}
+#list .row::-webkit-scrollbar{display:none}
+.card{flex:none;width:min(72vw,260px);scroll-snap-align:start;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;gap:10px;align-items:center}
+.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card.on{background:var(--accent)}
+.card svg{width:30px;height:32px;flex:none}
+.card b{display:block;font:400 19px/1.1 Jua,"Noto Sans KR",sans-serif}
+.card span{display:block;font-size:13px;color:#4a4a55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .hint{margin:0 16px 8px;font-size:13px;color:var(--muted)}
+</style>
+<section id="list" aria-label="가게 목록">
+  <p class="hint">핀이나 카드를 누르면 영상이랑 위치가 나와요</p>
+  <div class="row" id="row"></div>
+</section>
+
+<!-- 먹물이 그림 (한 번 그려두고 여러 곳에서 재사용) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gl" cx="35%" cy="28%" r="75%">
+      <stop offset="0" stop-color="#4a4258"/>
+      <stop offset=".45" stop-color="#15131c"/>
+      <stop offset="1" stop-color="#020204"/>
+    </radialGradient>
+    <symbol id="meok" viewBox="0 0 60 64">
+      <ellipse cx="7" cy="34" rx="5" ry="7.5" transform="rotate(-28 7 34)" fill="url(#gl)"/>
+      <ellipse cx="53" cy="34" rx="5" ry="7.5" transform="rotate(28 53 34)" fill="url(#gl)"/>
+      <path d="M30 4C15 4 9 17 9 31v19c0 5 3 8 6.5 8s5.5-2.5 6-5c1 3.5 4.5 6 8.5 6s7.5-2.5 8.5-6c.5 2.5 2.5 5 6 5S51 55 51 50V31C51 17 45 4 30 4z" fill="url(#gl)"/>
+      <ellipse cx="21" cy="17" rx="6.5" ry="4" transform="rotate(-30 21 17)" fill="#fff" opacity=".55"/>
+      <ellipse cx="15.5" cy="27" rx="1.8" ry="3" fill="#fff" opacity=".35"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="places.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const meok = '<svg viewBox="0 0 60 64" aria-hidden="true"><use href="#meok"/></svg>';
+  const places = (typeof PLACES !== "undefined" ? PLACES : []).filter(p => isFinite(p.lat) && isFinite(p.lng));
+  document.getElementById("count").textContent = "지금까지 " + places.length + "곳";
+
+  const map = L.map("map", { zoomControl: false, attributionControl: true });
+  L.control.zoom({ position: "topright" }).addTo(map);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  const naver = p => "https://map.naver.com/p/search/" + encodeURIComponent(p.name + " " + p.address.replace(/\(.*?\)/g, "").trim());
+
+  const popupHtml = p => `
+    <div class="pop">
+      <small>${esc(p.category)} · ${esc(p.area)}</small>
+      <h2>${esc(p.name)}</h2>
+      <p>${esc(p.address)}</p>
+      ${p.note ? `<p>${esc(p.note)}</p>` : ""}
+      ${p.tag ? `<p class="tag">${esc(p.tag)}</p>` : ""}
+      <div class="menu">🍽 먹은 메뉴 · ${esc(p.menu)}</div>
+      <div class="btns">
+        ${p.reel ? `<a class="btn main" href="${esc(p.reel)}" target="_blank" rel="noopener">인스타 릴스 보기</a>`
+                 : `<span class="btn off">영상 곧 올라와요</span>`}
+        ${p.youtube ? `<a class="btn sub" href="${esc(p.youtube)}" target="_blank" rel="noopener">유튜브로 보기</a>` : ""}
+        <a class="btn sub" href="${naver(p)}" target="_blank" rel="noopener">네이버 지도로 길찾기</a>
+      </div>
+    </div>`;
+
+  const markers = [], cards = [];
+  const row = document.getElementById("row");
+  row.innerHTML = places.map((p, i) => `
+    <button class="card" data-i="${i}" type="button">${meok}
+      <div><b>${esc(p.name)}</b><span>${esc(p.category)} · ${esc(p.menu)}</span></div>
+    </button>`).join("");
+
+  function select(i, fly) {
+    markers.forEach((m, j) => m.getElement()?.querySelector(".pin")?.classList.toggle("on", j === i));
+    cards.forEach((c, j) => c.classList.toggle("on", j === i));
+    cards[i]?.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    if (fly) {
+      map.closePopup();
+      map.once("moveend", () => markers[i].openPopup());
+      map.flyTo([places[i].lat, places[i].lng + 0], Math.max(map.getZoom(), 16), { duration: .6 });
+    } else markers[i].openPopup();
+  }
+
+  places.forEach((p, i) => {
+    const icon = L.divIcon({
+      className: "", iconSize: [80, 70], iconAnchor: [40, 50], popupAnchor: [0, -48],
+      html: `<div class="pin">${meok}<span>${esc(p.name)}</span></div>`
+    });
+    const m = L.marker([p.lat, p.lng], { icon, title: p.name, riseOnHover: true })
+      .addTo(map).bindPopup(popupHtml(p), { maxWidth: 280, autoPanPadding: [20, 80] });
+    m.on("click", () => select(i, false));
+    markers.push(m);
+  });
+  row.querySelectorAll(".card").forEach(c => {
+    cards.push(c);
+    c.addEventListener("click", () => select(+c.dataset.i, true));
+  });
+
+  if (places.length) {
+    map.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lng])), { padding: [60, 60], maxZoom: 16 });
+  } else {
+    map.setView([36.79, 127.0], 13);
+  }
+}
+</script>
+</body>
+</html>
