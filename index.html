@@ -14,20 +14,24 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="먹물이 지도">
+<script>try{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
 <style>
-:root{--ink:#17171c;--sub:#7d7d86;--line:#e8e8ec;--hot:#ff5b3a;--blue:#2f7bf6;--shadow:0 2px 10px rgba(0,0,0,.12)}
+:root{--bg:#f2f1ee;--card:#fff;--ink:#17171c;--sub:#7d7d86;--line:#e8e8ec;--soft:#f3f3f5;--pin:#17171c;--dot:#fff;--halo:#fff;--hot:#ff5b3a;--blue:#2f7bf6;--shadow:0 2px 10px rgba(0,0,0,.12)}
+[data-theme=dark]{--bg:#1a1b1f;--card:#26272c;--ink:#f1f1f4;--sub:#9c9da6;--line:#36373d;--soft:#313238;--pin:#f1f1f4;--dot:#1a1b1f;--halo:#1a1b1f;--blue:#6aa3ff;--shadow:0 2px 14px rgba(0,0,0,.5)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{font:15px/1.45 "SUIT Variable",SUIT,system-ui,-apple-system,sans-serif;color:var(--ink);background:#f2f1ee;overflow:hidden;letter-spacing:-.005em}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+body{font:15px/1.45 "SUIT Variable",SUIT,system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{cursor:pointer}
 a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #map{position:fixed;inset:0}
-.leaflet-container{font:inherit;background:#f2f1ee}
-.base{filter:saturate(.55) brightness(1.04) contrast(.96)}
-.leaflet-control-attribution{font-size:9.5px;background:rgba(255,255,255,.75)!important}
+.leaflet-container{font:inherit;background:var(--bg)}
+.base{filter:saturate(.55) brightness(1.04) contrast(.96);transition:filter .3s}
+[data-theme=dark] .base{filter:invert(1) hue-rotate(180deg) saturate(.35) brightness(.88) contrast(.88)}
+.leaflet-control-attribution{font-size:9.5px;background:color-mix(in srgb,var(--card) 75%,transparent)!important;color:var(--sub)}
 .leaflet-control-attribution a{color:var(--sub)}
 </style>
 </head>
@@ -37,27 +41,48 @@ a{color:inherit;text-decoration:none}
 <style>
 .top{position:fixed;z-index:500;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
 .top>*{pointer-events:auto;max-width:520px;margin-left:auto;margin-right:auto}
-.bar{height:50px;background:#fff;border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;padding:0 16px;gap:8px}
-.bar h1{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.03em}
-.bar span{margin-left:auto;font-size:13px;color:var(--sub);font-weight:600}
-.banner{display:block;position:relative;margin-top:8px;aspect-ratio:16/7;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#ddd}
+.bar{height:50px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;padding:0 6px 0 14px;gap:10px}
+.bar b{flex:none;font-size:15.5px;font-weight:800;letter-spacing:-.03em}
+.bar .div{width:1px;height:18px;background:var(--line);flex:none}
+.bar svg{width:17px;height:17px;color:var(--sub);flex:none}
+.bar input{flex:1;height:100%;font-size:15px;outline:none}
+.bar input::placeholder{color:var(--sub)}
+.bar input::-webkit-search-cancel-button{display:none}
+.clr{width:34px;height:34px;border-radius:50%;display:none;place-items:center;color:var(--sub);flex:none}
+.clr.on{display:grid}
+.clr svg{width:16px;height:16px}
+.results{display:none;margin-top:8px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);max-height:46vh;overflow:auto}
+.results.on{display:block}
+.results p{margin:0;padding:12px 16px;font-size:12.5px;color:var(--sub);border-bottom:1px solid var(--line)}
+.res{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+.res:last-child{border-bottom:0}
+.res img{width:42px;height:42px;flex:none;object-fit:contain}
+.res b{display:block;font-size:15px;font-weight:700}
+.res span{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res mark{background:none;color:var(--hot);font-weight:700}
+.banner{display:block;position:relative;margin-top:8px;aspect-ratio:16/7;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:var(--soft)}
+.searching .banner{display:none}
 .banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}
 .banner img.on{opacity:1}
 .banner::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
-.cap{position:absolute;z-index:2;left:14px;right:64px;bottom:12px;color:#fff}
+.cap{position:absolute;z-index:2;left:14px;right:14px;bottom:18px;color:#fff}
 .cap small{display:block;font-size:11px;font-weight:600;opacity:.8}
 .cap b{display:block;font-size:15px;font-weight:700;letter-spacing:-.02em}
-.count{position:absolute;z-index:2;right:12px;bottom:13px;font-size:11.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:2px 8px}
-.prog{position:absolute;z-index:2;left:0;bottom:0;height:2px;background:rgba(255,255,255,.9);width:0}
-.prog.run{animation:fill linear forwards}
-@keyframes fill{to{width:100%}}
+.dots{position:absolute;z-index:2;left:0;right:0;bottom:7px;display:flex;justify-content:center;gap:4px;pointer-events:none}
+.dots i{width:5px;height:5px;border-radius:9px;background:rgba(255,255,255,.5);transition:width .35s ease,background .35s ease}
+.dots i.on{width:14px;background:#fff}
 </style>
-<header class="top">
-  <div class="bar"><h1>먹물이 맛집 지도</h1><span id="total"></span></div>
+<header class="top" id="top">
+  <div class="bar">
+    <b>먹물이 지도</b><i class="div"></i>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="q" type="search" placeholder="라멘, 뇨끼, 고기…" autocomplete="off" enterkeyhint="search" aria-label="먹물이가 간 곳 검색">
+    <button class="clr" id="clr" type="button" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="results" id="results" role="listbox" aria-label="검색 결과"></div>
   <a class="banner" id="banner" aria-label="먹물이 일상">
     <div class="cap"><small>먹물이 일상</small><b id="capText"></b></div>
-    <span class="count" id="bcount"></span>
-    <i class="prog" id="prog"></i>
+    <div class="dots" id="dots"></div>
   </a>
 </header>
 
@@ -65,49 +90,61 @@ a{color:inherit;text-decoration:none}
 .ctrl,.social{position:fixed;z-index:500;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 .ctrl{right:12px}.social{left:12px}
 .social:empty{display:none}
-.rb{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;color:#45454d}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);opacity:.92}
 .rb svg{width:21px;height:21px}
-.rb:focus-visible,.ab:focus-visible,.banner:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rb:focus-visible,.ab:focus-visible,.banner:focus-visible,.res:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[data-theme=light] .i-sun,[data-theme=dark] .i-moon{display:none}
 .mk{position:relative;width:120px;height:62px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .mk svg{width:30px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));transition:transform .18s ease;transform-origin:50% 100%}
-.mk span{margin-top:1px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+.mk .pf{fill:var(--pin);stroke:var(--dot)}
+.mk .pd{fill:var(--dot)}
+.mk span{margin-top:1px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),0 0 4px var(--halo)}
 .mk.on svg{transform:scale(1.25)}
 .mk.on .pf{fill:var(--hot)}
-.me{width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,123,246,.18)}
-.leaflet-popup-content-wrapper{border-radius:12px;padding:0;box-shadow:0 6px 24px rgba(0,0,0,.16)}
-.leaflet-popup-content{margin:0;width:276px!important;line-height:1.45}
+.mk.on .pd{fill:#fff}
+.me{width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,123,246,.2)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink)}
+.leaflet-popup-content-wrapper{border-radius:12px;padding:0;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.leaflet-popup-content{margin:0;width:284px!important;line-height:1.45}
 .leaflet-popup-tip{box-shadow:none}
-.leaflet-container a.leaflet-popup-close-button{top:8px;right:8px;width:28px;height:28px;font:400 22px/28px system-ui;color:#9a9aa2}
-.iw{padding:15px 16px 14px}
-.iw .nm{display:flex;align-items:baseline;gap:6px;padding-right:22px}
-.iw h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em}
-.iw .ct{font-size:12.5px;color:var(--sub)}
-.iw .ad{display:flex;gap:6px;align-items:center;margin-top:4px;font-size:13px;color:#4b4b53}
-.iw .ad button{font-size:12px;color:var(--blue);font-weight:600;flex:none}
+.leaflet-container a.leaflet-popup-close-button{top:8px;right:8px;width:28px;height:28px;font:400 22px/28px system-ui;color:var(--sub)}
+.iw{padding:14px 16px 14px}
+.iw .hd{display:flex;gap:12px;align-items:center;padding-right:20px}
+.iw .hd img{width:64px;height:64px;flex:none;object-fit:contain;margin:-4px 0 -4px -4px}
+.iw h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.iw .ct{display:block;font-size:12.5px;color:var(--sub)}
+.iw .tg{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#b25b00;background:#fff1de;border-radius:4px;padding:0 6px}
+[data-theme=dark] .iw .tg{background:#3d2c17;color:#ffb35c}
+.iw .ad{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--sub)}
+.iw .ad span{color:var(--ink);opacity:.8}
+.iw .ad button{font-size:12px;color:var(--blue);font-weight:700;flex:none}
 .iw .mn{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .iw .mn small{font-size:11.5px;color:var(--sub);font-weight:600}
 .iw .mn p{margin:1px 0 0;font-size:14px;font-weight:600}
-.iw .nt{margin-top:2px;font-size:12.5px;color:#6a6a72}
-.iw .tg{display:inline-block;margin-top:8px;font-size:11.5px;color:#8a4a00;background:#fff3e0;border-radius:4px;padding:1px 6px}
+.iw .nt{margin-top:3px;font-size:12.5px;color:var(--sub)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
-.ab{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:#fff}
+.ab{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:var(--card)}
 .ab.reel{grid-column:1/-1;border:0;color:#fff;background:linear-gradient(90deg,#7b3fe4,#e1306c 55%,#f77737)}
-.ab.off{grid-column:1/-1;border:0;background:#f3f3f5;color:#a2a2aa;cursor:default}
+.ab.off{grid-column:1/-1;border:0;background:var(--soft);color:var(--sub);cursor:default}
 .ab svg{width:16px;height:16px}
-.modal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.modal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
-.mbox{width:min(100%,400px);max-height:100%;background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.mbox{width:min(100%,400px);max-height:100%;background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .mhd{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
 .mhd b{font-size:15px}
-.mhd button{margin-left:auto;width:32px;height:32px;font-size:22px;color:#888}
+.mhd button{margin-left:auto;width:32px;height:32px;font-size:22px;color:var(--sub)}
 .mbody{flex:1;overflow:auto;background:#fafafa}
 .mbody iframe{display:block;width:100%;height:min(72vh,640px);border:0}
 .mft{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;text-align:center}
-.mft a{color:var(--blue);font-weight:600}
-.toast{position:fixed;z-index:950;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(23,23,28,.9);color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.mft a{color:var(--blue);font-weight:700}
+.toast{position:fixed;z-index:950;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(23,23,28,.92);color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1}
 </style>
 <nav class="ctrl" aria-label="지도 버튼">
+  <button class="rb" id="bTheme" type="button" aria-label="다크 모드 전환">
+    <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+  </button>
   <button class="rb" id="bMe" type="button" aria-label="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5"/></svg></button>
   <button class="rb" id="bFit" type="button" aria-label="전체 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </nav>
@@ -126,22 +163,31 @@ a{color:inherit;text-decoration:none}
   const $ = id => document.getElementById(id);
   const places = (typeof PLACES !== "undefined" ? PLACES : []).filter(p => isFinite(p.lat) && isFinite(p.lng));
   const site = typeof SITE !== "undefined" ? SITE : { links: {}, banners: [] };
-  $("total").textContent = "맛집 " + places.length + "곳";
-  const topH = () => document.querySelector(".top").getBoundingClientRect().bottom;
+  const topH = () => $("top").getBoundingClientRect().bottom;
+  const menus = p => Array.isArray(p.menu) ? p.menu : [p.menu || ""];
+
+  /* 다크 / 화이트 */
+  const root = document.documentElement;
+  $("bTheme").onclick = () => {
+    const t = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = t;
+    try { localStorage.setItem("theme", t); } catch (e) {}
+    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#1a1b1f" : "#ffffff";
+  };
 
   /* 먹물이 일상 배너 */
   const banner = $("banner"), banners = site.banners || [], secs = site.bannerSeconds || 10;
   if (!banners.length) banner.style.display = "none";
   banners.forEach((b, i) => { const im = new Image(); im.alt = b.text || ""; if (i < 2) im.src = b.img; banner.insertBefore(im, banner.firstChild); b.el = im; });
+  $("dots").innerHTML = banners.map(() => "<i></i>").join("");
   let bi = -1, timer;
   function show(i) {
     bi = (i + banners.length) % banners.length;
     [bi, (bi + 1) % banners.length].forEach(k => { if (!banners[k].el.getAttribute("src")) banners[k].el.src = banners[k].img; });
     banners.forEach((b, j) => b.el.classList.toggle("on", j === bi));
     $("capText").textContent = banners[bi].text || "";
-    $("bcount").textContent = (bi + 1) + " / " + banners.length;
+    [...$("dots").children].forEach((d, j) => d.classList.toggle("on", j === bi));
     const l = banners[bi].link; if (l) { banner.href = l; banner.target = "_blank"; banner.rel = "noopener"; } else banner.removeAttribute("href");
-    const pg = $("prog"); pg.classList.remove("run"); void pg.offsetWidth; pg.style.animationDuration = secs + "s"; pg.classList.add("run");
     clearTimeout(timer); timer = setTimeout(() => show(bi + 1), secs * 1000);
   }
   if (banners.length) show(0);
@@ -163,21 +209,19 @@ a{color:inherit;text-decoration:none}
   const map = L.map("map", { zoomControl: false, attributionControl: true });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "base",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-
-  const pinSvg = '<svg viewBox="0 0 30 40"><path class="pf" d="M15 1C7.3 1 1 7.1 1 14.7 1 25 15 39 15 39s14-14 14-24.3C29 7.1 22.7 1 15 1z" fill="#17171c" stroke="#fff" stroke-width="1.6"/><circle cx="15" cy="14.5" r="5.2" fill="#fff"/></svg>';
+  const pinSvg = '<svg viewBox="0 0 30 40"><path class="pf" d="M15 1C7.3 1 1 7.1 1 14.7 1 25 15 39 15 39s14-14 14-24.3C29 7.1 22.7 1 15 1z" stroke-width="1.6"/><circle class="pd" cx="15" cy="14.5" r="5.2"/></svg>';
   const icon = (p, on) => L.divIcon({ className: "", iconSize: [120, 62], iconAnchor: [60, 40], popupAnchor: [0, -42],
     html: `<div class="mk${on ? " on" : ""}">${pinSvg}<span>${esc(p.name)}</span></div>` });
 
-  const reelId = u => (String(u).match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/) || [])[1];
   /* 네이버 지도 연동: 폰에 앱이 있으면 앱으로, 없으면 네이버 지도 웹으로 */
   const APP = encodeURIComponent(location.origin + location.pathname);
-  const q = p => p.name.replace(/\s*\(.*?\)/g, "") + " " + (p.address.match(/\S+시/) || [""])[0];
-  const naverWeb = p => "https://map.naver.com/p/search/" + encodeURIComponent(q(p));
+  const nq = p => p.name.replace(/\s*\(.*?\)/g, "") + " " + (p.address.match(/\S+시/) || [""])[0];
+  const naverWeb = p => "https://map.naver.com/p/search/" + encodeURIComponent(nq(p));
   function openNaver(kind, p) {
     const web = naverWeb(p);
     const path = kind === "route"
       ? `route/public?dlat=${p.lat}&dlng=${p.lng}&dname=${encodeURIComponent(p.name)}&appname=${APP}`
-      : `search?query=${encodeURIComponent(q(p))}&appname=${APP}`;
+      : `search?query=${encodeURIComponent(nq(p))}&appname=${APP}`;
     const ua = navigator.userAgent;
     if (/Android/i.test(ua)) {
       location.href = `intent://${path}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=${encodeURIComponent(web)};end`;
@@ -185,47 +229,101 @@ a{color:inherit;text-decoration:none}
       const t = Date.now();
       location.href = "nmap://" + path;
       setTimeout(() => { if (!document.hidden && Date.now() - t < 2500) location.href = web; }, 1500);
-    } else {
-      window.open(web, "_blank", "noopener");
-    }
+    } else window.open(web, "_blank", "noopener");
   }
+
+  const reelId = u => (String(u).match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/) || [])[1];
   const ico = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
     route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.5 20 21l-8-4-8 4z"/></svg>',
     map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>'
   };
   const html = (p, i) => `<div class="iw">
-      <div class="nm"><h2>${esc(p.name)}</h2><span class="ct">${esc(p.category)}</span></div>
+      <div class="hd">${p.sticker ? `<img src="${esc(p.sticker)}" alt="">` : ""}
+        <div><h2>${esc(p.name)}</h2><span class="ct">${esc(p.category)} · ${esc(p.area)}</span>${p.tag ? `<span class="tg">${esc(p.tag)}</span>` : ""}</div></div>
       <div class="ad"><span>${esc(p.address)}</span><button type="button" data-copy="${i}">복사</button></div>
-      ${p.tag ? `<span class="tg">${esc(p.tag)}</span>` : ""}
-      <div class="mn"><small>먹물이가 먹은 메뉴</small><p>${Array.isArray(p.menu) ? p.menu.map(esc).join("<br>") : esc(p.menu)}</p>${p.note ? `<div class="nt">${esc(p.note)}</div>` : ""}</div>
+      <div class="mn"><small>먹물이가 먹은 메뉴</small><p>${menus(p).map(esc).join("<br>")}</p>${p.note ? `<div class="nt">${esc(p.note)}</div>` : ""}</div>
       <div class="acts">
         ${p.reel ? `<button class="ab reel" type="button" data-reel="${i}">${ico.play}릴스 영상 보기</button>` : `<span class="ab off">영상 준비 중</span>`}
         <button class="ab" type="button" data-route="${i}">${ico.route}길찾기</button>
         <button class="ab" type="button" data-nmap="${i}">${ico.map}네이버 지도</button>
       </div></div>`;
 
-  places.forEach((p, i) => {
+  const markers = places.map((p, i) => {
     const m = L.marker([p.lat, p.lng], { icon: icon(p, false), title: p.name, riseOnHover: true }).addTo(map)
       .bindPopup(html(p, i), { maxWidth: 300, autoPanPaddingTopLeft: [20, topH() + 20], autoPanPaddingBottomRight: [20, 40] });
     m.on("popupopen", () => { m.setIcon(icon(p, true)); m.setZIndexOffset(1000); });
     m.on("popupclose", () => { m.setIcon(icon(p, false)); m.setZIndexOffset(0); });
+    return m;
   });
 
   document.addEventListener("click", async e => {
     const c = e.target.closest("[data-copy]");
     if (c) { const p = places[+c.dataset.copy]; try { await navigator.clipboard.writeText(p.address); toast("주소를 복사했어요"); } catch { toast(p.address); } }
-    const r = e.target.closest("[data-reel]");
-    if (r) openReel(places[+r.dataset.reel]);
+    const r = e.target.closest("[data-reel]"); if (r) openReel(places[+r.dataset.reel]);
     const rt = e.target.closest("[data-route]"); if (rt) openNaver("route", places[+rt.dataset.route]);
     const nm = e.target.closest("[data-nmap]"); if (nm) openNaver("place", places[+nm.dataset.nmap]);
   });
 
+  /* 검색: 이름·종류·메뉴·키워드에서 찾고, 오타 한 글자나 초성(ㄹㅁ)도 잡아줌 */
+  const norm = s => String(s).toLowerCase().replace(/[\s·,()\[\]]/g, "");
+  const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  const cho = s => [...s].map(ch => { const c = ch.charCodeAt(0) - 44032; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch; }).join("");
+  const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; };
+  const idx = places.map(p => {
+    const words = [p.name, p.category, p.area, ...menus(p), p.note || "", ...(p.keywords || [])];
+    const all = norm(words.join(" ") + " " + p.address);
+    return { all, cho: cho(all), words: words.flatMap(w => String(w).split(/[\s·,()]+/)).map(norm).filter(Boolean) };
+  });
+  function search(q) {
+    const n = norm(q); if (!n) return { list: [], fuzzy: false };
+    const onlyCho = /^[ㄱ-ㅎ]+$/.test(n);
+    let list = places.map((p, i) => i).filter(i => idx[i].all.includes(n) || (onlyCho && idx[i].cho.includes(n)));
+    if (list.length || n.length < 2) return { list, fuzzy: false };
+    list = places.map((p, i) => i).filter(i => idx[i].words.some(w => {
+      if (w.length < n.length) return lev(w, n) <= 1;
+      for (let k = 0; k + n.length <= w.length; k++) if (lev(w.slice(k, k + n.length), n) <= 1) return true;
+      return false; }));
+    return { list, fuzzy: true };
+  }
+  const hit = (p, q) => { const n = norm(q), m = menus(p).find(x => norm(x).includes(n)) || (p.keywords || []).find(x => norm(x).includes(n)); return m ? m : menus(p)[0]; };
+  const hl = (t, q) => { const s = esc(t); const n = q.trim(); if (!n) return s; const i = t.indexOf(n); return i < 0 ? s : esc(t.slice(0, i)) + "<mark>" + esc(n) + "</mark>" + esc(t.slice(i + n.length)); };
+
+  const qEl = $("q"), resEl = $("results"), top = $("top");
+  let shown = places.map((_, i) => i);
+  function applyFilter(list) {
+    shown = list;
+    markers.forEach((m, i) => { const on = list.includes(i); if (on && !map.hasLayer(m)) m.addTo(map); if (!on && map.hasLayer(m)) m.remove(); });
+  }
+  function runSearch() {
+    const q = qEl.value; $("clr").classList.toggle("on", !!q);
+    if (!q.trim()) { const was = shown.length !== places.length; resEl.classList.remove("on"); top.classList.remove("searching"); applyFilter(places.map((_, i) => i)); if (was) { map.closePopup(); fit(); } return; }
+    const { list, fuzzy } = search(q);
+    top.classList.add("searching"); resEl.classList.add("on");
+    resEl.innerHTML = list.length
+      ? (fuzzy ? `<p>혹시 이거 찾으셨어요?</p>` : `<p>'${esc(q.trim())}' 관련 ${list.length}곳</p>`) +
+        list.map(i => { const p = places[i]; return `<button class="res" type="button" data-go="${i}">${p.sticker ? `<img src="${esc(p.sticker)}" alt="">` : ""}<div><b>${hl(p.name, q)}</b><span>${esc(p.category)} · ${hl(hit(p, q), q)}</span></div></button>`; }).join("")
+      : `<p>'${esc(q.trim())}' 관련 가게가 아직 없어요</p>`;
+    applyFilter(list.length ? list : []);
+    if (list.length) map.fitBounds(L.latLngBounds(list.map(i => [places[i].lat, places[i].lng])), { paddingTopLeft: [40, topH() + 30], paddingBottomRight: [70, 50], maxZoom: 16 });
+  }
+  qEl.addEventListener("input", runSearch);
+  qEl.addEventListener("keydown", e => { if (e.key === "Enter") { const f = resEl.querySelector("[data-go]"); if (f) f.click(); } });
+  $("clr").onclick = () => { qEl.value = ""; runSearch(); qEl.focus(); };
+  resEl.addEventListener("click", e => {
+    const b = e.target.closest("[data-go]"); if (!b) return;
+    const i = +b.dataset.go; resEl.classList.remove("on"); top.classList.remove("searching"); qEl.blur();
+    map.flyTo([places[i].lat, places[i].lng], Math.max(map.getZoom(), 16), { duration: .6 });
+    map.once("moveend", () => markers[i].openPopup());
+  });
+  qEl.addEventListener("focus", () => { if (qEl.value.trim()) runSearch(); });
+
+  /* 영상 */
   const modal = $("modal");
   function openReel(p) {
     const id = reelId(p.reel);
-    $("mTitle").textContent = p.name;
-    $("mLink").href = p.reel;
+    $("mTitle").textContent = p.name; $("mLink").href = p.reel;
     $("mBody").innerHTML = id ? `<iframe src="https://www.instagram.com/reel/${id}/embed/" allowfullscreen loading="lazy" title="${esc(p.name)} 릴스"></iframe>` : `<p style="padding:20px;text-align:center">아래 링크로 영상을 볼 수 있어요</p>`;
     modal.classList.add("open");
   }
@@ -235,8 +333,9 @@ a{color:inherit;text-decoration:none}
   addEventListener("keydown", e => { if (e.key === "Escape") closeReel(); });
 
   function fit() {
-    if (!places.length) return map.setView([36.787, 127.01], 14);
-    map.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lng])), { paddingTopLeft: [40, topH() + 30], paddingBottomRight: [70, 50], maxZoom: 16 });
+    const list = shown.length ? shown : places.map((_, i) => i);
+    if (!list.length) return map.setView([36.787, 127.01], 14);
+    map.fitBounds(L.latLngBounds(list.map(i => [places[i].lat, places[i].lng])), { paddingTopLeft: [40, topH() + 30], paddingBottomRight: [70, 50], maxZoom: 16 });
   }
   $("bFit").onclick = () => { map.closePopup(); fit(); };
   let me;

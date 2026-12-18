@@ -1,10 +1,12 @@
 // 먹물이 맛집 목록 — 가게를 추가할 때는 { ... }, 한 덩어리를 복사해서 아래에 붙이고 내용만 바꾸면 돼.
 // lat(위도)·lng(경도): 네이버/구글 지도에서 가게를 길게 누르면 나오는 숫자 두 개
-// tag: 협찬·직원 관계 등 표시 (없으면 빼기)
+// tag: 협찬 등 표시 (없으면 빼기) / sticker: 정보창 먹물이 스티커 그림 / keywords: 검색어 (비슷한 말·오타도 넣어두면 잘 찾아짐)
 // menu: ["메뉴 가격", ...] 한 줄씩 / reel: 인스타 릴스 링크 / youtube: 유튜브 링크 (없으면 "" 로 비워두기)
 const PLACES = [
   {
     name: "라멘포차",
+    sticker: "st-ramen.png",
+    keywords: ["라멘","라면","면","일식","탄탄멘","돈코츠","매운","국물","차슈","터미널","혼밥","출장"],
     category: "라멘",
     area: "아산터미널",
     address: "충남 아산시 문화로 225 아산터미널 건물 6층",
@@ -17,6 +19,8 @@ const PLACES = [
   },
   {
     name: "미유 파스타",
+    sticker: "st-miyu.png",
+    keywords: ["파스타","뇨끼","요끼","스테이크","양식","이탈리안","크림파스타","데이트","당근","혼밥","미유","miyu"],
     category: "파스타",
     area: "아산",
     address: "충남 아산시 충무로72번길 17-14 상가동 1층",
@@ -29,6 +33,8 @@ const PLACES = [
   },
   {
     name: "피네 (P ne)",
+    sticker: "st-pine.png",
+    keywords: ["카페","디저트","딸기","케이크","푸딩","크럼블","요거트","커피","피네","pne"],
     category: "디저트 카페",
     area: "온양",
     address: "충남 아산시 청운로 117-1 1층",
@@ -41,6 +47,8 @@ const PLACES = [
   },
   {
     name: "88냉삼 아산모종점",
+    sticker: "st-88.png",
+    keywords: ["고기","냉삼","삼겹살","구이","고깃집","소주","술집","회식","88","팔팔","8803"],
     category: "냉삼",
     area: "아산 모종동",
     address: "충남 아산시 모종샛들1길 9 1층 101호",
@@ -54,6 +62,8 @@ const PLACES = [
   },
   {
     name: "정제과",
+    sticker: "st-jjg.png",
+    keywords: ["베이커리","빵","빵집","케이크","카페","디저트","소금빵","딸기","머랭","포장"],
     category: "베이커리 카페",
     area: "아산",
     address: "충남 아산시 문화로 257",
@@ -86,6 +96,12 @@ const SITE = {
     { img: "daily8.jpg", text: "새벽까지 릴스 편집 중", link: "" },
     { img: "daily3.jpg", text: "파스타 돌돌 말기", link: "" },
     { img: "daily9.jpg", text: "주말엔 늦잠이지", link: "" },
-    { img: "daily10.jpg", text: "비 오는 날 버스 기다리기", link: "" }
+    { img: "daily10.jpg", text: "비 오는 날 버스 기다리기", link: "" },
+    { img: "daily11.jpg", text: "팝콘 없인 영화 못 봐", link: "" },
+    { img: "daily12.jpg", text: "장보기는 카트 타고", link: "" },
+    { img: "daily13.jpg", text: "노래방 고음 도전", link: "" },
+    { img: "daily14.jpg", text: "벚꽃 아래 김밥 소풍", link: "" },
+    { img: "daily15.jpg", text: "강변 따라 자전거", link: "" },
+    { img: "daily16.jpg", text: "도서관에서 조용히 독서", link: "" }
   ]
 };
