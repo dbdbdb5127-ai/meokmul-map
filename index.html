@@ -180,7 +180,7 @@ a{color:inherit;text-decoration:none}
       <div class="nm"><h2>${esc(p.name)}</h2><span class="ct">${esc(p.category)}</span></div>
       <div class="ad"><span>${esc(p.address)}</span><button type="button" data-copy="${i}">복사</button></div>
       ${p.tag ? `<span class="tg">${esc(p.tag)}</span>` : ""}
-      <div class="mn"><small>먹물이가 먹은 메뉴</small><p>${esc(p.menu)}</p>${p.note ? `<div class="nt">${esc(p.note)}</div>` : ""}</div>
+      <div class="mn"><small>먹물이가 먹은 메뉴</small><p>${Array.isArray(p.menu) ? p.menu.map(esc).join("<br>") : esc(p.menu)}</p>${p.note ? `<div class="nt">${esc(p.note)}</div>` : ""}</div>
       <div class="acts">
         ${p.reel ? `<button class="ab reel" type="button" data-reel="${i}">${ico.play}릴스 영상 보기</button>` : `<span class="ab off">영상 준비 중</span>`}
         <a class="ab" href="${kakao(p)}" target="_blank" rel="noopener">${ico.route}길찾기</a>
