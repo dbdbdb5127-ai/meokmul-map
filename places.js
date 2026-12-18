@@ -52,3 +52,20 @@ const PLACES = [
     youtube: ""
   }
 ];
+
+// ───────── 사이트 설정 ─────────
+// links: 링크를 넣으면 화면 왼쪽 아래에 버튼이 자동으로 생겨 (비워두면 숨김)
+// banners: 위에 돌아가는 '먹물이 일상' 배너. img = 그림 파일, text = 배너 문구, link = 누르면 갈 주소(없으면 "")
+const SITE = {
+  links: {
+    instagram: "",
+    youtube: "",
+    blog: ""
+  },
+  banners: [
+    { img: "daily1.jpg", text: "오늘도 라멘 한 그릇 후루룩", link: "" },
+    { img: "daily2.jpg", text: "이 딸기는 먹물이 거야", link: "" },
+    { img: "daily3.jpg", text: "파스타 돌돌 말기 장인", link: "" },
+    { img: "daily4.jpg", text: "다음 맛집 찾으러 출발!", link: "" }
+  ]
+};
