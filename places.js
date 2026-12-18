@@ -62,10 +62,17 @@ const SITE = {
     youtube: "",
     blog: ""
   },
+  bannerSeconds: 10,
   banners: [
-    { img: "daily1.jpg", text: "오늘도 라멘 한 그릇 후루룩", link: "" },
+    { img: "daily4.jpg", text: "다음 맛집 찾으러 출발", link: "" },
+    { img: "daily5.jpg", text: "오늘은 팔 운동하는 날", link: "" },
+    { img: "daily1.jpg", text: "라멘 한 그릇 후루룩", link: "" },
+    { img: "daily6.jpg", text: "친구들이랑 수다 타임", link: "" },
+    { img: "daily7.jpg", text: "아침 러닝 완주", link: "" },
     { img: "daily2.jpg", text: "이 딸기는 먹물이 거야", link: "" },
-    { img: "daily3.jpg", text: "파스타 돌돌 말기 장인", link: "" },
-    { img: "daily4.jpg", text: "다음 맛집 찾으러 출발!", link: "" }
+    { img: "daily8.jpg", text: "새벽까지 릴스 편집 중", link: "" },
+    { img: "daily3.jpg", text: "파스타 돌돌 말기", link: "" },
+    { img: "daily9.jpg", text: "주말엔 늦잠이지", link: "" },
+    { img: "daily10.jpg", text: "비 오는 날 버스 기다리기", link: "" }
   ]
 };

@@ -3,132 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>먹물이 맛집 지도 · 김먹물씨</title>
-<meta name="description" content="김먹물씨가 직접 가서 먹어본 곳을 지도에서 한눈에. 먹물이를 누르면 가게 정보와 영상이 나와요.">
+<title>먹물이 맛집 지도</title>
+<meta name="description" content="김먹물씨가 직접 가서 먹어본 곳을 지도에서 한눈에. 핀을 누르면 가게 정보와 영상이 나와요.">
 <meta property="og:title" content="먹물이 맛집 지도">
 <meta property="og:description" content="김먹물씨가 직접 먹어본 곳, 지도에서 한 번에 보기">
 <meta property="og:image" content="daily4.jpg">
-<meta name="theme-color" content="#cfeee0">
-<link rel="icon" href="meok-pin.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="먹물이 지도">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
-:root{--ink:#1b1830;--cream:#fffaf0;--yellow:#ffcd3c;--mint:#bfe9d6;--line:#2a2540;--game:"Jua","Pretendard Variable",sans-serif}
+:root{--ink:#17171c;--sub:#7d7d86;--line:#e8e8ec;--hot:#ff5b3a;--blue:#2f7bf6;--shadow:0 2px 10px rgba(0,0,0,.12)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{font:15px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink);background:var(--mint);overflow:hidden}
+body{font:15px/1.45 "Pretendard Variable",Pretendard,system-ui,-apple-system,sans-serif;color:var(--ink);background:#f2f1ee;overflow:hidden;letter-spacing:-.01em}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-#map{position:fixed;inset:0;background:var(--mint)}
-.leaflet-container{font:inherit;background:var(--mint)}
-.base{filter:sepia(.35) saturate(1.7) hue-rotate(68deg) brightness(1.07) contrast(.88)}
-.leaflet-control-attribution{font-size:9.5px;background:rgba(255,255,255,.6)!important;border-radius:8px 0 0 0}
-.leaflet-control-attribution a{color:#556}
-.fx{position:fixed;inset:0;pointer-events:none;z-index:400;background:linear-gradient(180deg,rgba(191,233,214,.9) 0,rgba(191,233,214,0) 230px),radial-gradient(120% 90% at 50% 55%,transparent 60%,rgba(40,90,80,.18) 100%)}
-.cloud{position:fixed;z-index:401;pointer-events:none;width:160px;height:56px;border-radius:999px;background:#fff;opacity:.55;filter:blur(2px);animation:drift linear infinite}
-.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
-.cloud::before{width:70px;height:70px;left:26px;top:-34px}
-.cloud::after{width:54px;height:54px;left:82px;top:-22px}
-@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(calc(100vw + 220px))}}
+#map{position:fixed;inset:0}
+.leaflet-container{font:inherit;background:#f2f1ee}
+.base{filter:saturate(.55) brightness(1.04) contrast(.96)}
+.leaflet-control-attribution{font-size:9.5px;background:rgba(255,255,255,.75)!important}
+.leaflet-control-attribution a{color:var(--sub)}
 </style>
 </head>
 <body>
 <div id="map" role="application" aria-label="먹물이 맛집 지도"></div>
-<div class="fx"></div>
-<div class="cloud" style="top:38%;animation-duration:70s;animation-delay:-20s"></div>
-<div class="cloud" style="top:62%;animation-duration:95s;animation-delay:-60s"></div>
-<div class="cloud" style="top:82%;animation-duration:80s;animation-delay:-5s"></div>
 
 <style>
-.top{position:fixed;z-index:500;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 14px 0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.logo{width:min(80vw,360px);filter:drop-shadow(0 6px 8px rgba(27,24,48,.25));animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-4px) rotate(-.6deg)}}
-.banner{pointer-events:auto;position:relative;width:min(100%,520px);aspect-ratio:16/6.4;margin-top:4px;border-radius:20px;overflow:hidden;border:4px solid #fff;box-shadow:0 6px 0 rgba(27,24,48,.16),0 12px 24px rgba(27,24,48,.18);background:#fff;display:block}
-.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .8s ease,transform 4.5s ease}
-.banner img.on{opacity:1;transform:scale(1)}
-.ev{position:absolute;left:10px;top:9px;z-index:2;font-family:var(--game);font-size:13px;color:var(--ink);background:var(--yellow);border:2px solid var(--line);border-radius:9px;padding:1px 8px 0;box-shadow:0 2px 0 var(--line)}
-.cap{position:absolute;left:10px;right:10px;bottom:9px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
-.cap b{font-family:var(--game);font-weight:400;font-size:17px;color:#fff;text-shadow:0 2px 0 rgba(27,24,48,.7),0 0 10px rgba(0,0,0,.35);line-height:1.15}
-.dots{display:flex;gap:5px;flex:none;padding-bottom:4px}
-.dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.55);transition:width .3s,background .3s}
-.dots i.on{width:18px;background:#fff}
+.top{position:fixed;z-index:500;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.top>*{pointer-events:auto;max-width:520px;margin-left:auto;margin-right:auto}
+.bar{height:50px;background:#fff;border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;padding:0 16px;gap:8px}
+.bar h1{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.03em}
+.bar span{margin-left:auto;font-size:13px;color:var(--sub);font-weight:600}
+.banner{display:block;position:relative;margin-top:8px;aspect-ratio:16/7;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#ddd}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}
+.banner img.on{opacity:1}
+.banner::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
+.cap{position:absolute;z-index:2;left:14px;right:64px;bottom:12px;color:#fff}
+.cap small{display:block;font-size:11px;font-weight:600;opacity:.8}
+.cap b{display:block;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.count{position:absolute;z-index:2;right:12px;bottom:13px;font-size:11.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:2px 8px}
+.prog{position:absolute;z-index:2;left:0;bottom:0;height:2px;background:rgba(255,255,255,.9);width:0}
+.prog.run{animation:fill linear forwards}
+@keyframes fill{to{width:100%}}
 </style>
 <header class="top">
-  <img class="logo" src="logo.png" alt="먹물이 맛집 지도">
+  <div class="bar"><h1>먹물이 맛집 지도</h1><span id="total"></span></div>
   <a class="banner" id="banner" aria-label="먹물이 일상">
-    <span class="ev">먹물이 일상</span>
-    <div class="cap"><b id="capText"></b><div class="dots" id="dots"></div></div>
+    <div class="cap"><small>먹물이 일상</small><b id="capText"></b></div>
+    <span class="count" id="bcount"></span>
+    <i class="prog" id="prog"></i>
   </a>
 </header>
 
 <style>
-.gbtn{width:52px;height:52px;border-radius:17px;background:#fff;border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);display:grid;place-items:center;transition:transform .08s,box-shadow .08s;position:relative}
-.gbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.gbtn svg{width:24px;height:24px}
-.gbtn:focus-visible,.pbtn:focus-visible,.banner:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-.side{position:fixed;z-index:500;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
-.side .gbtn span{position:absolute;right:62px;font-family:var(--game);font-size:13px;background:var(--ink);color:#fff;border-radius:8px;padding:2px 8px 1px;white-space:nowrap;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
-.side .gbtn:hover span,.side .gbtn:focus-visible span{opacity:1;transform:none}
-.social{position:fixed;z-index:500;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.ctrl,.social{position:fixed;z-index:500;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.ctrl{right:12px}.social{left:12px}
 .social:empty{display:none}
-.score{position:fixed;z-index:500;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;font-family:var(--game);font-size:17px;background:#fff;border:2.5px solid var(--line);border-radius:999px;box-shadow:0 4px 0 var(--line);padding:6px 16px 4px 8px;white-space:nowrap}
-.score img{width:30px;height:30px;margin-top:-4px}
-.score em{font-style:normal;color:#e05a2a}
+.rb{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;color:#45454d}
+.rb svg{width:21px;height:21px}
+.rb:focus-visible,.ab:focus-visible,.banner:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mk{position:relative;width:120px;height:62px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.mk svg{width:30px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));transition:transform .18s ease;transform-origin:50% 100%}
+.mk span{margin-top:1px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+.mk.on svg{transform:scale(1.25)}
+.mk.on .pf{fill:var(--hot)}
+.me{width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,123,246,.18)}
+.leaflet-popup-content-wrapper{border-radius:12px;padding:0;box-shadow:0 6px 24px rgba(0,0,0,.16)}
+.leaflet-popup-content{margin:0;width:276px!important;line-height:1.45}
+.leaflet-popup-tip{box-shadow:none}
+.leaflet-container a.leaflet-popup-close-button{top:8px;right:8px;width:28px;height:28px;font:400 22px/28px system-ui;color:#9a9aa2}
+.iw{padding:15px 16px 14px}
+.iw .nm{display:flex;align-items:baseline;gap:6px;padding-right:22px}
+.iw h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em}
+.iw .ct{font-size:12.5px;color:var(--sub)}
+.iw .ad{display:flex;gap:6px;align-items:center;margin-top:4px;font-size:13px;color:#4b4b53}
+.iw .ad button{font-size:12px;color:var(--blue);font-weight:600;flex:none}
+.iw .mn{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.iw .mn small{font-size:11.5px;color:var(--sub);font-weight:600}
+.iw .mn p{margin:1px 0 0;font-size:14px;font-weight:600}
+.iw .nt{margin-top:2px;font-size:12.5px;color:#6a6a72}
+.iw .tg{display:inline-block;margin-top:8px;font-size:11.5px;color:#8a4a00;background:#fff3e0;border-radius:4px;padding:1px 6px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.ab{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:#fff}
+.ab.reel{grid-column:1/-1;border:0;color:#fff;background:linear-gradient(90deg,#7b3fe4,#e1306c 55%,#f77737)}
+.ab.off{grid-column:1/-1;border:0;background:#f3f3f5;color:#a2a2aa;cursor:default}
+.ab svg{width:16px;height:16px}
+.modal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{width:min(100%,400px);max-height:100%;background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.mhd{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mhd b{font-size:15px}
+.mhd button{margin-left:auto;width:32px;height:32px;font-size:22px;color:#888}
+.mbody{flex:1;overflow:auto;background:#fafafa}
+.mbody iframe{display:block;width:100%;height:min(72vh,640px);border:0}
+.mft{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;text-align:center}
+.mft a{color:var(--blue);font-weight:600}
+.toast{position:fixed;z-index:950;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(23,23,28,.9);color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
 </style>
-<nav class="side" aria-label="지도 버튼">
-  <button class="gbtn" id="bFit" type="button" aria-label="전체 보기"><span>전체 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button class="gbtn" id="bDice" type="button" aria-label="랜덤 맛집"><span>오늘 뭐 먹지?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></button>
-  <button class="gbtn" id="bMe" type="button" aria-label="내 위치"><span>내 위치</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+<nav class="ctrl" aria-label="지도 버튼">
+  <button class="rb" id="bMe" type="button" aria-label="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5"/></svg></button>
+  <button class="rb" id="bFit" type="button" aria-label="전체 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </nav>
 <nav class="social" id="social" aria-label="김먹물씨 채널"></nav>
-<div class="score" id="score"><img src="meok-pin.png" alt=""><span>발견한 맛집 <em id="count">0</em>곳</span></div>
-
-<style>
-.pin{position:relative;width:72px;height:86px;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:drop .6s cubic-bezier(.3,1.5,.5,1) both}
-@keyframes drop{from{transform:translateY(-60px);opacity:0}}
-.pin .body{position:relative;width:50px;height:50px;animation:idle 2.4s ease-in-out infinite}
-.pin .body img{width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
-@keyframes idle{50%{transform:translateY(-5px)}}
-.pin .shadow{position:absolute;top:47px;width:30px;height:8px;border-radius:50%;background:rgba(27,24,48,.28);animation:shad 2.4s ease-in-out infinite}
-@keyframes shad{50%{transform:scale(.75);opacity:.6}}
-.pin .name{margin-top:3px;font-family:var(--game);font-size:13px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:9px;padding:1px 7px 0;box-shadow:0 2px 0 var(--line);white-space:nowrap}
-.pin.on .body{animation:jump .5s cubic-bezier(.3,1.6,.5,1)}
-.pin.on .name{background:var(--yellow)}
-@keyframes jump{30%{transform:translateY(-16px) scale(1.1,.92)}60%{transform:translateY(0) scale(.92,1.08)}}
-.burst{position:absolute;left:50%;top:22px;width:0;height:0;pointer-events:none}
-.burst i{position:absolute;width:7px;height:7px;border-radius:2px;animation:pop .7s ease-out forwards}
-@keyframes pop{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(160deg);opacity:0}}
-.me{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 0 rgba(59,130,246,.5);animation:ping 1.8s infinite}
-@keyframes ping{70%{box-shadow:0 0 0 16px rgba(59,130,246,0)}}
-
-.card{position:fixed;z-index:650;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:var(--cream);border:3px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line),0 18px 36px rgba(27,24,48,.25);padding:16px;transform:translateY(130%);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
-.card.open{transform:none}
-.card .hd{display:flex;align-items:flex-start;gap:10px}
-.chip{display:inline-block;font-family:var(--game);font-size:12.5px;background:var(--mint);border:2px solid var(--line);border-radius:8px;padding:0 7px;margin-right:4px}
-.card h2{margin:6px 0 2px;font-family:var(--game);font-weight:400;font-size:28px;line-height:1.1}
-.close{margin-left:auto;width:38px;height:38px;border-radius:12px;background:#fff;border:2.5px solid var(--line);box-shadow:0 3px 0 var(--line);display:grid;place-items:center;flex:none}
-.close svg{width:14px;height:14px}
-.addr{display:flex;align-items:center;gap:8px;font-size:13px;color:#4c4864;margin:4px 0 10px}
-.addr button{flex:none;font-size:12px;font-weight:700;border:1.5px solid #c9c4d8;border-radius:999px;padding:1px 9px;background:#fff}
-.menu{background:#fff;border:2px dashed #d9d2c0;border-radius:14px;padding:9px 12px;margin-bottom:12px}
-.menu small{display:block;font-family:var(--game);font-size:12.5px;color:#8a7f66}
-.menu p{margin:1px 0 0;font-weight:700;font-size:14.5px}
-.menu .note{font-weight:500;font-size:13px;color:#5b5670;margin-top:4px}
-.tag{display:inline-block;font-size:11.5px;font-weight:700;color:#7a3b8a;background:#f4ecf6;border-radius:999px;padding:2px 9px;margin-bottom:10px}
-.pbtns{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
-.pbtn{height:52px;border-radius:16px;border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;gap:7px;font-family:var(--game);font-size:18px;transition:transform .08s,box-shadow .08s}
-.pbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.pbtn.go{background:var(--yellow)}
-.pbtn.nav{background:#fff}
-.pbtn.off{background:#ece9e2;color:#9a95a8;box-shadow:0 4px 0 #c8c3d3;border-color:#c8c3d3;cursor:default}
-.pbtn svg{width:18px;height:18px}
-.toast{position:fixed;z-index:700;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);font-family:var(--game);font-size:16px;background:var(--ink);color:#fff;padding:10px 16px 8px;border-radius:14px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
-.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-</style>
-<section class="card" id="card" aria-live="polite" aria-label="가게 정보"></section>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="영상">
+  <div class="mbox"><div class="mhd"><b id="mTitle"></b><button type="button" id="mClose" aria-label="닫기">×</button></div>
+  <div class="mbody" id="mBody"></div><div class="mft"><a id="mLink" target="_blank" rel="noopener">인스타그램에서 보기</a></div></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="places.js"></script>
@@ -136,126 +123,116 @@ a{color:inherit;text-decoration:none}
 <script>
 {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const $ = id => document.getElementById(id);
   const places = (typeof PLACES !== "undefined" ? PLACES : []).filter(p => isFinite(p.lat) && isFinite(p.lng));
   const site = typeof SITE !== "undefined" ? SITE : { links: {}, banners: [] };
-  const $ = id => document.getElementById(id);
+  $("total").textContent = "맛집 " + places.length + "곳";
+  const topH = () => document.querySelector(".top").getBoundingClientRect().bottom;
 
-  const banner = $("banner"), banners = site.banners || [];
+  /* 먹물이 일상 배너 */
+  const banner = $("banner"), banners = site.banners || [], secs = site.bannerSeconds || 10;
   if (!banners.length) banner.style.display = "none";
-  banners.forEach((b, i) => { const im = new Image(); im.src = b.img; im.alt = b.text || ""; if (!i) im.className = "on"; banner.insertBefore(im, banner.firstChild); b.el = im; });
-  $("dots").innerHTML = banners.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
-  let bi = 0;
-  function showBanner(i) {
+  banners.forEach((b, i) => { const im = new Image(); im.alt = b.text || ""; if (i < 2) im.src = b.img; banner.insertBefore(im, banner.firstChild); b.el = im; });
+  let bi = -1, timer;
+  function show(i) {
     bi = (i + banners.length) % banners.length;
+    [bi, (bi + 1) % banners.length].forEach(k => { if (!banners[k].el.getAttribute("src")) banners[k].el.src = banners[k].img; });
     banners.forEach((b, j) => b.el.classList.toggle("on", j === bi));
-    [...$("dots").children].forEach((d, j) => d.classList.toggle("on", j === bi));
     $("capText").textContent = banners[bi].text || "";
-    const l = banners[bi].link;
-    if (l) { banner.href = l; banner.target = "_blank"; banner.rel = "noopener"; } else banner.removeAttribute("href");
+    $("bcount").textContent = (bi + 1) + " / " + banners.length;
+    const l = banners[bi].link; if (l) { banner.href = l; banner.target = "_blank"; banner.rel = "noopener"; } else banner.removeAttribute("href");
+    const pg = $("prog"); pg.classList.remove("run"); void pg.offsetWidth; pg.style.animationDuration = secs + "s"; pg.classList.add("run");
+    clearTimeout(timer); timer = setTimeout(() => show(bi + 1), secs * 1000);
   }
-  if (banners.length) { showBanner(0); setInterval(() => showBanner(bi + 1), 3800); }
+  if (banners.length) show(0);
   let sx = null;
   banner.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
-  banner.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) showBanner(bi + (dx < 0 ? 1 : -1)); sx = null; });
+  banner.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(bi + (dx < 0 ? 1 : -1)); sx = null; });
 
+  /* 채널 버튼 (링크 넣은 것만) */
   const sIco = {
-    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none"/></svg>',
-    youtube: '<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="#ff3b30"/><path d="M10 9v6l5-3z" fill="#fff"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="#ff0033"/><path d="M10 9v6l5-3z" fill="#fff"/></svg>',
     blog: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="#03c75a"/><path d="M8.5 7.5h3.2c2 0 3.1.9 3.1 2.3 0 .9-.5 1.5-1.2 1.8.9.3 1.5 1 1.5 2.1 0 1.6-1.2 2.8-3.4 2.8H8.5z" fill="#fff"/></svg>'
   };
   const sName = { instagram: "인스타그램", youtube: "유튜브", blog: "블로그" };
   $("social").innerHTML = Object.entries(site.links || {}).filter(([, v]) => v).map(([k, v]) =>
-    `<a class="gbtn" href="${esc(v)}" target="_blank" rel="noopener" aria-label="${sName[k] || k}">${sIco[k] || ""}</a>`).join("");
+    `<a class="rb" href="${esc(v)}" target="_blank" rel="noopener" aria-label="${sName[k] || k}">${sIco[k] || ""}</a>`).join("");
 
-  $("count").textContent = places.length;
+  /* 지도 */
   const map = L.map("map", { zoomControl: false, attributionControl: true });
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, className: "base",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(map);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "base",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
 
-  function burst() {
-    return `<div class="burst">${Array.from({ length: 10 }, (_, k) => {
-      const a = k / 10 * Math.PI * 2, r = 34 + (k % 3) * 8;
-      return `<i style="--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px;background:${["#ffcd3c", "#ff7aa8", "#7ad3ff"][k % 3]}"></i>`;
-    }).join("")}</div>`;
-  }
-  const icon = (p, i, on) => L.divIcon({
-    className: "", iconSize: [72, 86], iconAnchor: [36, 56],
-    html: `<div class="pin${on ? " on" : ""}" style="animation-delay:${on ? 0 : .15 * i + .3}s${on ? ";animation:none" : ""}">
-      <div class="shadow"></div><div class="body" style="animation-delay:${-.6 * i}s"><img src="meok-pin.png" alt=""></div>
-      <span class="name">${esc(p.name)}</span>${on ? burst() : ""}</div>`
-  });
-  const markers = places.map((p, i) => {
-    const m = L.marker([p.lat, p.lng], { icon: icon(p, i, false), title: p.name, riseOnHover: true }).addTo(map);
-    m.on("click", e => { L.DomEvent.stopPropagation(e); select(i); });
-    return m;
-  });
+  const pinSvg = '<svg viewBox="0 0 30 40"><path class="pf" d="M15 1C7.3 1 1 7.1 1 14.7 1 25 15 39 15 39s14-14 14-24.3C29 7.1 22.7 1 15 1z" fill="#17171c" stroke="#fff" stroke-width="1.6"/><circle cx="15" cy="14.5" r="5.2" fill="#fff"/></svg>';
+  const icon = (p, on) => L.divIcon({ className: "", iconSize: [120, 62], iconAnchor: [60, 40], popupAnchor: [0, -42],
+    html: `<div class="mk${on ? " on" : ""}">${pinSvg}<span>${esc(p.name)}</span></div>` });
 
-  const card = $("card");
+  const reelId = u => (String(u).match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/) || [])[1];
+  const kakao = p => `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.lat},${p.lng}`;
   const naver = p => "https://map.naver.com/p/search/" + encodeURIComponent(p.name + " " + p.address.replace(/\(.*?\)/g, "").trim());
-  let sel = -1;
-  function select(i) {
-    if (sel >= 0) markers[sel].setIcon(icon(places[sel], sel, false));
-    sel = i; const p = places[i];
-    markers[i].setIcon(icon(p, i, true)); markers[i].setZIndexOffset(1000);
-    card.innerHTML = `
-      <div class="hd">
-        <div><span class="chip">${esc(p.category)}</span><span class="chip">${esc(p.area)}</span><h2>${esc(p.name)}</h2></div>
-        <button class="close" type="button" id="xBtn" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      </div>
-      <div class="addr"><span>${esc(p.address)}</span><button type="button" id="cpBtn">복사</button></div>
-      ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
-      <div class="menu"><small>먹물이가 먹은 메뉴</small><p>${esc(p.menu)}</p>${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}</div>
-      <div class="pbtns">
-        ${p.reel ? `<a class="pbtn go" href="${esc(p.reel)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>릴스 보기</a>`
-                 : `<span class="pbtn off">영상 준비 중</span>`}
-        <a class="pbtn nav" href="${naver(p)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M12 2.5 20 21l-8-4-8 4z"/></svg>길찾기</a>
-      </div>
-      ${p.youtube ? `<a class="pbtn nav" style="margin-top:10px" href="${esc(p.youtube)}" target="_blank" rel="noopener">유튜브로 보기</a>` : ""}`;
-    card.classList.add("open");
-    $("xBtn").onclick = close;
-    $("cpBtn").onclick = async () => { try { await navigator.clipboard.writeText(p.address); toast("주소 복사 완료!"); } catch { toast(p.address); } };
-    const z = Math.max(map.getZoom(), 16);
-    const H = map.getSize().y, topB = document.querySelector(".top").getBoundingClientRect().bottom;
-    const cardTop = H - card.offsetHeight - 20, want = (topB + cardTop) / 2 + 20;
-    const pt = map.project([p.lat, p.lng], z).add([0, H / 2 - want]);
-    map.flyTo(map.unproject(pt, z), z, { duration: .7 });
+  const ico = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+    route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.5 20 21l-8-4-8 4z"/></svg>',
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>'
+  };
+  const html = (p, i) => `<div class="iw">
+      <div class="nm"><h2>${esc(p.name)}</h2><span class="ct">${esc(p.category)}</span></div>
+      <div class="ad"><span>${esc(p.address)}</span><button type="button" data-copy="${i}">복사</button></div>
+      ${p.tag ? `<span class="tg">${esc(p.tag)}</span>` : ""}
+      <div class="mn"><small>먹물이가 먹은 메뉴</small><p>${esc(p.menu)}</p>${p.note ? `<div class="nt">${esc(p.note)}</div>` : ""}</div>
+      <div class="acts">
+        ${p.reel ? `<button class="ab reel" type="button" data-reel="${i}">${ico.play}릴스 영상 보기</button>` : `<span class="ab off">영상 준비 중</span>`}
+        <a class="ab" href="${kakao(p)}" target="_blank" rel="noopener">${ico.route}길찾기</a>
+        <a class="ab" href="${naver(p)}" target="_blank" rel="noopener">${ico.map}네이버 지도</a>
+      </div></div>`;
+
+  places.forEach((p, i) => {
+    const m = L.marker([p.lat, p.lng], { icon: icon(p, false), title: p.name, riseOnHover: true }).addTo(map)
+      .bindPopup(html(p, i), { maxWidth: 300, autoPanPaddingTopLeft: [20, topH() + 20], autoPanPaddingBottomRight: [20, 40] });
+    m.on("popupopen", () => { m.setIcon(icon(p, true)); m.setZIndexOffset(1000); });
+    m.on("popupclose", () => { m.setIcon(icon(p, false)); m.setZIndexOffset(0); });
+  });
+
+  document.addEventListener("click", async e => {
+    const c = e.target.closest("[data-copy]");
+    if (c) { const p = places[+c.dataset.copy]; try { await navigator.clipboard.writeText(p.address); toast("주소를 복사했어요"); } catch { toast(p.address); } }
+    const r = e.target.closest("[data-reel]");
+    if (r) openReel(places[+r.dataset.reel]);
+  });
+
+  const modal = $("modal");
+  function openReel(p) {
+    const id = reelId(p.reel);
+    $("mTitle").textContent = p.name;
+    $("mLink").href = p.reel;
+    $("mBody").innerHTML = id ? `<iframe src="https://www.instagram.com/reel/${id}/embed/" allowfullscreen loading="lazy" title="${esc(p.name)} 릴스"></iframe>` : `<p style="padding:20px;text-align:center">아래 링크로 영상을 볼 수 있어요</p>`;
+    modal.classList.add("open");
   }
-  function close() {
-    if (sel >= 0) markers[sel].setIcon(icon(places[sel], sel, false));
-    sel = -1; card.classList.remove("open");
-  }
-  map.on("click", close);
+  function closeReel() { modal.classList.remove("open"); $("mBody").innerHTML = ""; }
+  $("mClose").onclick = closeReel;
+  modal.addEventListener("click", e => { if (e.target === modal) closeReel(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") closeReel(); });
 
   function fit() {
     if (!places.length) return map.setView([36.787, 127.01], 14);
-    const top = document.querySelector(".top").offsetHeight + 20;
-    map.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lng])), { paddingTopLeft: [50, top], paddingBottomRight: [70, 110], maxZoom: 16 });
+    map.fitBounds(L.latLngBounds(places.map(p => [p.lat, p.lng])), { paddingTopLeft: [40, topH() + 30], paddingBottomRight: [70, 50], maxZoom: 16 });
   }
-  $("bFit").onclick = () => { close(); fit(); };
-  $("bDice").onclick = () => {
-    if (!places.length) return;
-    let i; do { i = Math.floor(Math.random() * places.length); } while (places.length > 1 && i === sel);
-    toast("오늘은 여기 어때?"); setTimeout(() => select(i), 450);
-  };
-  let meMarker;
+  $("bFit").onclick = () => { map.closePopup(); fit(); };
+  let me;
   $("bMe").onclick = () => {
-    if (!navigator.geolocation) return toast("위치를 쓸 수 없어요");
-    toast("내 위치 찾는 중...");
+    if (!navigator.geolocation) return toast("이 기기에선 위치를 쓸 수 없어요");
+    toast("내 위치를 찾는 중");
     navigator.geolocation.getCurrentPosition(pos => {
       const ll = [pos.coords.latitude, pos.coords.longitude];
-      if (!meMarker) meMarker = L.marker(ll, { icon: L.divIcon({ className: "", iconSize: [18, 18], html: '<div class="me"></div>' }), zIndexOffset: 900 }).addTo(map);
-      else meMarker.setLatLng(ll);
-      close(); map.flyTo(ll, 15, { duration: .8 });
+      if (!me) me = L.marker(ll, { icon: L.divIcon({ className: "", iconSize: [16, 16], html: '<div class="me"></div>' }), zIndexOffset: 900, interactive: false }).addTo(map);
+      else me.setLatLng(ll);
+      map.flyTo(ll, 15, { duration: .7 });
     }, () => toast("위치 권한을 허용해 주세요"), { enableHighAccuracy: true, timeout: 8000 });
   };
-
   let tt;
-  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1400); }
-
+  function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1500); }
   fit();
-  addEventListener("resize", () => sel < 0 && fit());
 }
 </script>
 </body>
