@@ -86,7 +86,7 @@ const PLACES = [
 // banners: 위에 돌아가는 '먹물이 일상' 배너. img = 그림 파일, text = 배너 문구, link = 누르면 갈 주소(없으면 "")
 const SITE = {
   // 맛집 제보가 메일로 오게 하는 Web3Forms 키 (web3forms.com에서 받은 키를 따옴표 안에)
-  web3formsKey: "",
+  web3formsKey: "06bdefcc-ea1d-4c93-9def-56b739ad8ef4",
   links: {
     instagram: "",
     youtube: "",
