@@ -78,6 +78,21 @@ const PLACES = [
     note: "매장이 밝고 깔끔해요. 인기 빵은 일찍 나가요",
     reel: "https://www.instagram.com/reel/DhHbepDy5Ka/",
     youtube: ""
+  },
+  {
+    id: "summercherry",
+    name: "썸머체리 케이크 카페",
+    sticker: "st-summer.png",
+    keywords: ["썸머체리","체리","케이크","카페","디저트","딸기","생크림","딸기생크림","파블로바","머랭","머랭롤","레몬","레몬차","소품샵","소품","남산로"],
+    category: "케이크 카페 · 소품샵",
+    area: "아산",
+    address: "충남 아산시 남산로 9 1층",
+    lat: 36.7825143,
+    lng: 126.9951834,
+    menu: ["딸기생크림 케이크 8,000원", "파블로바 머랭롤 9,500원", "레몬차 (아이스) 4,300원"],
+    note: "안쪽에 소품샵도 있어요",
+    reel: "",
+    youtube: ""
   }
 ];
 
