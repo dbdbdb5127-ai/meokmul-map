@@ -91,7 +91,7 @@ const PLACES = [
     lng: 126.9951834,
     menu: ["딸기생크림 케이크 8,000원", "파블로바 머랭롤 9,500원", "레몬차 (아이스) 4,300원"],
     note: "디저트도 맛있고 분위기도 좋아요. 안쪽 summer 잡화점에 팔찌·키링 같은 예쁜 잡화가 많아서 구경하는 재미도 있어요",
-    reel: "",
+    reel: "https://www.instagram.com/reel/DhUoEqRScDW/",
     youtube: ""
   }
 ];
