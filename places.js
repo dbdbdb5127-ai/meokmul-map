@@ -74,7 +74,7 @@ const PLACES = [
     address: "충남 아산시 문화로 257",
     lat: 36.790002,
     lng: 127.0144589,
-    menu: ["딸기 초코 생크림 케이크", "딸기 생크림 케이크", "딸기 머랭롤"],
+    menu: ["딸기 초코 생크림 케이크 9,300원", "딸기 생크림 케이크 9,300원", "딸기 머랭롤 9,800원"],
     note: "매장이 밝고 깔끔해요. 인기 빵은 일찍 나가요",
     reel: "https://www.instagram.com/reel/DhHbepDy5Ka/",
     youtube: ""
